@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Digital Clock</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Digital font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --hue: 200;
+      --text-color: hsl(var(--hue), 100%, 60%);
+      --bg-hue: 230;
+    }
+
+    body {
+      background: radial-gradient(circle at 25% 25%, #0f1f44 0%, #030a1f 90%);
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      color: #edf2fa;
+    }
+
+    .clock-card {
+      /* background: linear-gradient(135deg,
+         hsl(calc(var(--bg-hue) - 10), 70%, 16%),
+         hsl(calc(var(--bg-hue) + 10), 60%, 23%)); */
+      padding: 2rem 2.5rem;
+      border-radius: 1rem;
+      max-width: 840px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 40px 80px -10px rgba(0,255,204,0.25), 0 15px 35px rgba(0,0,0,0.4);
+    }
+    .clock-card::before {
+      content:'';
+      position:absolute;
+      inset:0;
+      background: rgba(255,255,255,0.015);
+      mix-blend-mode: overlay;
+      pointer-events:none;
+      border-radius:1rem;
+      animation: flicker 7s infinite;
+    }
+    @keyframes flicker {
+      0%,100% { opacity:.35; }
+      5% { opacity:.2; }
+      15% { opacity:.42; }
+      30% { opacity:.28; }
+      50% { opacity:.38; }
+      70% { opacity:.32; }
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .title {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .display-area {
+      margin-top: 1rem;
+      display: flex;
+      height: 100%;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: flex-start;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .time-display {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+      font-size: clamp(3rem, 8vw, 5rem);
+      letter-spacing: .25em;
+      user-select: none;
+      color: var(--text-color);
+      transition: color .8s ease;
+      font-weight: 700;
+      flex-wrap: nowrap;
+    }
+
+    .segment {
+      position: relative;
+      overflow: hidden;
+      width: 1ch;
+      display: inline-block;
+    }
+    .segment-inner {
+      display: inline-block;
+      transition: transform .35s cubic-bezier(.4,.2,.2,1), opacity .35s ease;
+      will-change: transform, opacity;
+    }
+    .segment.changing .segment-inner {
+      transform: translateY(-120%);
+      opacity: 0;
+    }
+    .colon {
+      color: rgba(0, 255, 255, 0.35);
+      width: .8ch;
+      display: inline-block;
+      position: relative;
+    }
+
+    .seconds-wrapper {
+      display: inline-flex;
+      align-items: center;
+      overflow: hidden;
+      transition: width .4s ease, opacity .4s ease;
+    }
+    .seconds-hidden {
+      width: 0 !important;
+      opacity: 0 !important;
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      margin-top: 6px;
+      align-items: center;
+    }
+    .badge-btn {
+      background: rgba(255,255,255,0.08);
+      padding: 3px 7px;
+      border-radius: 99px;
+      font-size: .75rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: background .25s ease, transform .15s ease;
+      user-select: none;
+    }
+    .badge-btn:hover {
+      background: rgba(255,255,255,0.15);
+      transform: translateY(-1px);
+    }
+    .badge-icon {
+      display: inline-flex;
+      font-size: 1em;
+    }
+    .ampm {
+      font-size: .35em;
+      margin-left: 8px;
+      display: inline-flex;
+      gap:4px;
+      align-items: center;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .glowz {
+      text-shadow:
+        0 0 10px currentColor,
+        0 0 25px currentColor,
+        0 0 40px currentColor;
+    }
+    .note {
+      font-size: .75rem;
+      color: #a2b0d0;
+      margin-top: .5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="clock-card">
+    <div class="header">
+      <div class="title">
+        <div>🕒</div>
+      </div>
+    </div>
+
+    <div class="display-area">
+      <div class="flex flex-col">
+        <div id="time-display" class="time-display glow" title="Click time to toggle seconds">
+          <!-- time digits injected here -->
+          <div id="ampm" class="ampm">
+            <div id="ampm-icon">☀️</div>
+            <div id="ampm-text">AM</div>
+          </div>
+        </div>
+        <!-- <div class="note">Tap the badges to toggle format or seconds. Click the time as shortcut.</div> -->
+      </div>
+
+      <div class="toggles">
+        <div class="badge-btn" id="format-toggle">
+          <div class="badge-icon" id="format-icon">24H</div>
+          <!-- <div id="format-text">24-hour</div> -->
+        </div>
+        <div class="badge-btn" id="seconds-toggle">
+            <div id="seconds-text">Seconds</div>
+            <div class="badge-icon" id="seconds-icon">ON</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>
